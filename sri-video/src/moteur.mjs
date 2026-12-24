@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import * as L from './lib.mjs'
 const { W, H, ICE, INK, PINK, WHITE, MUTE, PALE, DISP, clamp, eOut, eIO, eBack, alpha, move, T, box, bg, clip, circ } = L
-export const TL = JSON.parse(readFileSync(new URL('../build/timeline.json', import.meta.url)))
+export const TL = JSON.parse(readFileSync(new URL(`../build/timeline${process.env.LANGUE === 'ar' ? '.ar' : ''}.json`, import.meta.url)))
 let t = 0, S = null
 export const now = () => t
 export const C = n => { const v = S.cues[n]; if (v === undefined) throw Error(`repère inconnu ${S.id}/${n}`); return v }
