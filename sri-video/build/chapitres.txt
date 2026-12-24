@@ -1,0 +1,47 @@
+;FFMETADATA1
+title=Techniques d'indexation et de référencement web
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=58850
+title=Introduction
+[CHAPTER]
+TIMEBASE=1/1000
+START=58850
+END=142654
+title=Base de données ou recherche d'information ?
+[CHAPTER]
+TIMEBASE=1/1000
+START=142654
+END=220436
+title=Le cycle d'un SRI
+[CHAPTER]
+TIMEBASE=1/1000
+START=220436
+END=334075
+title=Le prétraitement du texte
+[CHAPTER]
+TIMEBASE=1/1000
+START=334075
+END=424139
+title=L'index inversé
+[CHAPTER]
+TIMEBASE=1/1000
+START=424139
+END=485550
+title=Le modèle booléen strict
+[CHAPTER]
+TIMEBASE=1/1000
+START=485550
+END=684424
+title=Le modèle vectoriel
+[CHAPTER]
+TIMEBASE=1/1000
+START=684424
+END=782032
+title=Le booléen pondéré
+[CHAPTER]
+TIMEBASE=1/1000
+START=782032
+END=900000
+title=BM25 et synthèse

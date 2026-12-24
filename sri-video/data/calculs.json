@@ -1,0 +1,222 @@
+{
+ "docs": [
+  "Le moteur consulte un index du web.",
+  "Le robot visite le web, page par page.",
+  "Un robot indexe les pages du web.",
+  "Le moteur classe les pages du web."
+ ],
+ "req": "indexation des pages",
+ "prep": [
+  [
+   "moteur",
+   "consult",
+   "index",
+   "web"
+  ],
+  [
+   "robot",
+   "visit",
+   "web",
+   "pag",
+   "pag"
+  ],
+  [
+   "robot",
+   "index",
+   "pag",
+   "web"
+  ],
+  [
+   "moteur",
+   "class",
+   "pag",
+   "web"
+  ]
+ ],
+ "qprep": [
+  "index",
+  "pag"
+ ],
+ "vocab": [
+  "class",
+  "consult",
+  "index",
+  "moteur",
+  "pag",
+  "robot",
+  "visit",
+  "web"
+ ],
+ "df": {
+  "class": 1,
+  "consult": 1,
+  "index": 2,
+  "moteur": 2,
+  "pag": 3,
+  "robot": 2,
+  "visit": 1,
+  "web": 4
+ },
+ "idf": {
+  "class": 0.6020599913279624,
+  "consult": 0.6020599913279624,
+  "index": 0.3010299956639812,
+  "moteur": 0.3010299956639812,
+  "pag": 0.12493873660829992,
+  "robot": 0.3010299956639812,
+  "visit": 0.6020599913279624,
+  "web": 0.0
+ },
+ "W": [
+  [
+   0.0,
+   0.6020599913279624,
+   0.3010299956639812,
+   0.3010299956639812,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.16254904394775974,
+   0.3010299956639812,
+   0.6020599913279624,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.3010299956639812,
+   0.0,
+   0.12493873660829992,
+   0.3010299956639812,
+   0.0,
+   0.0
+  ],
+  [
+   0.6020599913279624,
+   0.0,
+   0.0,
+   0.3010299956639812,
+   0.12493873660829992,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "q": [
+  0.0,
+  0.0,
+  0.3010299956639812,
+  0.0,
+  0.12493873660829992,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "norms": [
+  0.7373698866489865,
+  0.692472008918493,
+  0.44367533679954674,
+  0.6846203176597675
+ ],
+ "nq": 0.32592751678054843,
+ "dots": [
+  0.09061905828945654,
+  0.02030867218772012,
+  0.10622874619473469,
+  0.015609687905278143
+ ],
+ "cos": [
+  0.377062306128977,
+  0.08998254632142087,
+  0.7346081464244271,
+  0.06995574863207679
+ ],
+ "postings": {
+  "class": [
+   4
+  ],
+  "consult": [
+   1
+  ],
+  "index": [
+   1,
+   3
+  ],
+  "moteur": [
+   1,
+   4
+  ],
+  "pag": [
+   2,
+   3,
+   4
+  ],
+  "robot": [
+   2,
+   3
+  ],
+  "visit": [
+   2
+  ],
+  "web": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "etendu": {
+  "X": {
+   "ET": 0.4,
+   "OU": 0.4
+  },
+  "Y": {
+   "ET": 0.5629073324797131,
+   "OU": 0.6935776813018135
+  }
+ },
+ "stems": {
+  "indexe": "index",
+  "indexer": "index",
+  "indexation": "index",
+  "pages": "pag",
+  "page": "pag",
+  "moteur": "moteur",
+  "consulte": "consult",
+  "recherche": "recherch",
+  "rechercher": "recherch"
+ },
+ "porter": {
+  "indexation": "index",
+  "pages": "page",
+  "indexe": "index",
+  "recherche": "recherch"
+ },
+ "sf": [
+  "index",
+  "recherch"
+ ],
+ "pf": [
+  "indexai",
+  "recherché"
+ ],
+ "stop": {
+  "un": true,
+  "les": true,
+  "du": true,
+  "des": true,
+  "le": true,
+  "par": true,
+  "être": false,
+  "ou": true,
+  "ne": true,
+  "pas": true
+ }
+}

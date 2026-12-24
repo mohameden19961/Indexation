@@ -1,0 +1,15 @@
+{
+  "name": "sri-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node rendu.mjs",
+    "image": "node rendu.mjs --image",
+    "voix": "python scripts/voix.py --vitesse 0.95",
+    "calculs": "python scripts/calculs.py"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}
