@@ -1,0 +1,105 @@
+# Texte de la voix off. Un paragraphe = un souffle. {repere} synchronise l'animation avec le mot qui suit.
+# [pause 5 nom] insère un silence (ici 5 s) et pose le repère « nom ».
+
+## intro | Introduction
+{q}Vous tapez trois mots dans un moteur de recherche. {r}En un instant, une liste de résultats apparaît, {s}et le premier est souvent le bon. Pourtant, personne n'a relu tout le web entre votre clic et la réponse.
+
+{idx}Le travail avait été fait avant, dans une structure que l'on appelle un index. {how}Comment construit-on cet index ? Et comment décide-t-on qu'un document mérite la première place ?
+
+{plan}Nous allons répondre en huit étapes. {p1}Les bases de données face à la recherche d'information. {p2}Le cycle complet d'un système de recherche. {p3}Le prétraitement du texte. {p4}L'index inversé. {p5}Le modèle booléen. {p6}Le modèle vectoriel. {p7}Les modèles booléens pondérés. {p8}Et enfin, BM25.
+
+{corp}Un seul exemple nous suivra du début à la fin : {docs}quatre petits documents, {rq}et une requête, « indexation des pages ». Tous les calculs de cette vidéo porteront sur eux.
+
+## sgbd | Base de données ou recherche d'information ?
+{a}Commençons par une question simple. Pourquoi ne pas utiliser une base de données classique pour chercher dans des textes ?
+
+{sql}Un système de gestion de bases de données, ou SGBD, travaille sur des données structurées : {tab}des lignes, des colonnes, des types. {req}La requête est précise. Ici, on demande les étudiants inscrits en DWM3. {hit}Chaque ligne satisfait la condition, ou ne la satisfait pas. {exact}Le résultat est exact, complet, et son ordre n'exprime aucune pertinence.
+
+{sri}Un système de recherche d'information, ou SRI, travaille sur du texte libre : {pg}des pages, des articles, des courriels. {vague}La requête est vague. Que veut exactement celui qui écrit « indexation des pages » ? {interp}Un cours ? Un outil ? Une solution à un problème ? {rank}Le système ne peut pas être certain. Alors il estime une pertinence, et il renvoie une réponse classée.
+
+{cmp}Retenons la différence. {c1}Côté SGBD, des données structurées ; côté SRI, du texte libre. {c2}D'un côté, une requête précise ; de l'autre, un besoin d'information, souvent flou. {c3}D'un côté, une réponse exacte ; de l'autre, une réponse classée par pertinence. {c4}Et une conséquence importante : un SRI peut se tromper. On l'évalue donc par la qualité de son classement.
+
+## cycle | Le cycle d'un SRI
+{a}Comment passe-t-on de pages brutes à une liste classée ? Le cycle comporte six étapes, réparties en deux temps.
+
+{off}Le premier temps se déroule hors ligne, avant toute requête. {e1}Un : la collecte. Des robots suivent les liens de page en page, et rapportent les documents. {e2}Deux : le prétraitement. On découpe le texte, on le nettoie, on ramène les mots à une forme commune. {e3}Trois : l'indexation. On note, pour chaque terme, la liste des documents qui le contiennent.
+
+{on}Le second temps se déroule en ligne, quand l'utilisateur interroge le système. {e4}Quatre : le traitement de la requête. Elle subit exactement le même prétraitement que les documents. {e5}Cinq : l'appariement. On compare la requête à l'index pour trouver les documents candidats. {e6}Six : le classement. On calcule un score, puis on trie.
+
+{same}Insistons sur un point. {s1}Si les documents contiennent la racine « index », {s2}mais que la requête garde le mot « indexation », {s3}les deux ne se rencontrent jamais. {s4}Avec le même traitement des deux côtés, ils se retrouvent.
+
+{split}Et voici pourquoi la recherche est si rapide : {sp1}le travail lourd est fait une fois, à l'avance. {sp2}Au moment de la requête, on consulte seulement l'index.
+
+## pretraitement | Le prétraitement du texte
+{a}Prenons le document trois : « Un robot indexe les pages du web. » Pour nous, c'est une phrase. Pour la machine, c'est une simple suite de caractères.
+
+{tok}Première opération : la tokenisation. {cut}On découpe la chaîne en unités, les tokens. {low}On met aussi tout en minuscules, et on écarte la ponctuation. {hard}Cela semble facile, mais le français réserve des pièges : {h1}l'apostrophe de « l'index », {h2}ou le trait d'union de « peut-être ».
+
+{stop}Deuxième opération : le retrait des mots vides, les stopwords. {st1}« Un », « les », « du » apparaissent presque partout. Ils ne distinguent aucun document. {st2}On les retire, et il nous reste quatre mots porteurs de sens. {st3}Attention tout de même : « ne pas indexer » devient « indexer ». La négation a disparu !
+
+{stem}Troisième opération : réunir les variantes d'un même mot. {two}Deux méthodes existent. {m1}Le stemming, ou racinisation, coupe les suffixes à l'aide de règles. C'est rapide, {m2}mais la racine obtenue n'est pas toujours un vrai mot : « pages » devient « pag ». {l1}La lemmatisation, elle, cherche la forme du dictionnaire : {l2}« pages » donne « page », et « indexe » donne « indexer ». C'est plus propre, mais plus lent, car il faut un dictionnaire et la catégorie du mot.
+
+{code}En Python, la bibliothèque NLTK fournit tout cela. {k1}Le tokeniseur, {k2}la liste des stopwords français, {k3}et les stemmers. {k4}Un piège classique : PorterStemmer est conçu pour l'anglais. {k5}Pour le français, on choisit SnowballStemmer, avec le paramètre « french ».
+
+{quiz}À vous de jouer. Que devient notre requête, « indexation des pages », après ces trois opérations ? [pause 5 timer] {ans}« Des » disparaît, « indexation » devient « index », et « pages » devient « pag ». {ans2}La requête parle désormais la même langue que les documents.
+
+## index | L'index inversé
+{a}Voici nos quatre documents, une fois prétraités. {naive}Pour trouver le terme « index », on pourrait lire chaque document, l'un après l'autre. Avec quatre documents, cela passe. {bill}Avec des milliards, c'est impossible.
+
+{inv}Alors on inverse le point de vue. {book}Pensez à l'index à la fin d'un livre : on cherche un mot, et on y lit les numéros de pages. {i1}Au lieu de dire quels mots contient chaque document, {i2}on note dans quels documents apparaît chaque mot.
+
+{build}Construisons-le. {b1}Le document un contient « moteur », « consult », « index » et « web ». Chaque terme reçoit le numéro un. {b2}Le document deux ajoute le sien, {b3}puis le document trois, {b4}et le document quatre. {voc}À gauche, le vocabulaire. {post}À droite, pour chaque terme, sa liste de documents, appelée « posting list ». {tri}Les numéros y sont triés, et ce détail va beaucoup nous servir.
+
+{and}Cherchons « index » ET « pag ». {l1}On prend la liste de « index » : un et trois. {l2}Puis celle de « pag » : deux, trois et quatre. {ptr}On place un pointeur au début de chaque liste. {g1}Un est plus petit que deux : on avance en haut. {g2}Trois contre deux : on avance en bas. {g3}Trois et trois : trouvé ! {res}Le résultat du ET est l'intersection : le document trois.
+
+{cost}Chaque liste n'est parcourue qu'une seule fois. {cost2}Le coût est donc proportionnel à la somme des deux longueurs, et non à la taille du web. {or}Pour un OU, on fait l'union des deux listes : ici, un, deux, trois et quatre.
+
+## booleen | Le modèle booléen strict
+{a}Ces opérations définissent le premier modèle de recherche : le modèle booléen. {b0}Un terme est présent, et vaut un, ou il est absent, et vaut zéro. {ops}La requête combine les termes avec ET, OU et SAUF. {venn}On peut le voir comme des ensembles : {v1}le ET garde la zone commune, {v2}le OU garde tout, {v3}et le SAUF retire un ensemble de l'autre.
+
+{plus}Ce modèle a de vraies qualités : il est simple, rapide, et parfaitement prévisible.
+
+{lim}Mais regardons ses limites sur notre exemple. {x1}Avec ET, un seul document répond. {x2}Le document un, qui parle pourtant d'index, est rejeté. {x3}Avec OU, les quatre documents répondent, {x4}et rien n'indique lequel lire en premier. {tout}C'est le problème du tout ou rien : trop peu, ou beaucoup trop. {nob}Pas de degré de pertinence, donc pas de classement. {nof}Et un mot cité dix fois ne compte pas plus qu'un mot cité une seule fois.
+
+{next}Il nous faut donc remplacer la question « présent ou absent ? » {next2}par une autre : « à quel point ? »
+
+## vectoriel | Le modèle vectoriel
+{a}Le modèle vectoriel répond à cette question en transformant chaque texte en liste de nombres. {w}Chaque terme reçoit un poids, et ce poids combine deux idées.
+
+{tf}Première idée : la fréquence du terme dans le document, notée TF. {tf1}Un document qui répète « page » parle sans doute davantage de pages. {tf2}Mais dix occurrences ne le rendent pas dix fois plus pertinent. {tf3}On amortit donc avec un logarithme : TF égale un plus log de petit tf. {tf4}Une occurrence donne un. Dix donnent deux. Cent donnent trois. Et si le terme est absent, le poids vaut zéro.
+
+{idf}Deuxième idée : la rareté du terme dans la collection, notée IDF. {idf1}IDF égale log de grand N sur df. Grand N est le nombre total de documents. Petit df est le nombre de documents qui contiennent le terme. {i1}Regardez « web » : il est dans nos quatre documents. Log de quatre sur quatre, cela fait zéro. Ce mot ne sert à rien pour départager. {i2}« Pag » est dans trois documents : zéro virgule cent vingt-cinq. {i3}« Index » est dans deux documents : zéro virgule trois cent un. {i4}Plus le terme est rare, plus il pèse.
+
+{prod}On multiplie les deux : c'est le fameux TF-IDF. {p1}Un poids est élevé quand le terme est fréquent dans le document, et rare dans la collection. {mat}Voici la matrice complète de notre corpus, en logarithme base dix. Vérifiez toujours la base utilisée dans un exercice : elle change les valeurs. {m1}Dans le document deux, « pag » apparaît deux fois : un virgule trois cent un, fois zéro virgule cent vingt-cinq, soit zéro virgule cent soixante-trois. {mq}Et la requête devient, elle aussi, un vecteur.
+
+{geo}Changeons de regard. {g1}Chaque terme est un axe, et chaque texte est une flèche dans cet espace. {g2}Deux flèches proches parlent de la même chose. {g3}On mesure donc l'angle qui les sépare, grâce au cosinus. {g4}Même direction : le cosinus vaut un. {g5}Angle droit, aucun terme commun : il vaut zéro. {g6}Et pourquoi pas la distance ? Parce qu'un document deux fois plus long, sur le même sujet, garde à peu près la même direction.
+
+{cos}La formule : le produit scalaire, divisé par le produit des deux normes. {calc}Calculons pour le document trois. {n1}Le produit scalaire : zéro virgule trois cent un au carré, plus zéro virgule cent vingt-cinq au carré, donne zéro virgule cent six. {n2}La norme du document vaut zéro virgule quatre cent quarante-quatre. {n3}Celle de la requête, zéro virgule trois cent vingt-six. {n4}Le cosinus vaut donc zéro virgule sept cent trente-cinq.
+
+{rank}Faisons de même pour les autres, et classons. {r1}Le document trois arrive en tête : il contient les deux termes. {r2}Le document un, rejeté par le ET booléen, revient en deuxième position. {r3}Puis viennent le deux et le quatre. {r4}Nous avons enfin un vrai classement. {lm}Ce modèle garde des limites : il ignore l'ordre des mots, et il traite les termes comme s'ils étaient indépendants.
+
+{quiz}Petite vérification. Un terme apparaît dans tous les documents. Quel est son poids TF-IDF ? [pause 5 timer] {ans}Zéro, quelle que soit sa fréquence, car son IDF est nul.
+
+## pondere | Le booléen pondéré
+{a}Peut-on garder les opérateurs ET et OU, tout en obtenant un score ? Oui, avec le booléen pondéré. {w}Chaque terme a maintenant un poids, noté w, compris entre zéro et un.
+
+{fz}La version la plus simple est le modèle flou. {f1}Le ET prend le minimum des deux poids. {f2}Le OU prend le maximum. {f3}Et le NON prend un moins w. {ex}Avec des poids de zéro virgule huit et zéro virgule trois, {ex1}le ET donne zéro virgule trois, {ex2}le OU donne zéro virgule huit, {ex3}et le NON du premier donne zéro virgule deux.
+
+{flaw}Le défaut ? Un seul poids décide de tout. {fl1}Prenons un document X, avec quarante et quarante centièmes, {fl2}et un document Y, avec quatre-vingt-dix et trente-neuf centièmes. {fl3}Avec le minimum, X passe devant Y. Pourtant, Y semble bien meilleur !
+
+{et}Le booléen étendu corrige cela par une idée géométrique. {sq}Plaçons chaque document dans un carré, selon ses deux poids. {o1}Pour un OU, le pire point est l'origine : on veut s'en éloigner. {o2}Pour un ET, le point idéal est le coin un, un : on veut s'en rapprocher. {fo}On mesure ces distances avec la p-norme.
+
+{ps}Le paramètre p règle la sévérité. {ps1}Avec p égal un, le ET et le OU se confondent : c'est une simple moyenne. {ps2}Avec p égal deux, on utilise la distance ordinaire. {ps3}Et quand p tend vers l'infini, on retrouve le minimum et le maximum du modèle flou. {ps4}Revenons à X et Y, avec p égal deux : le ET donne quarante centièmes à X, et cinquante-six à Y. {ps5}L'ordre est rétabli.
+
+## bm25 | BM25 et synthèse
+{a}Terminons par une ouverture : BM25. C'est la fonction de score par défaut de moteurs comme Lucene et Elasticsearch. {b1}Elle reprend nos deux idées, la fréquence et la rareté, et y ajoute deux réglages.
+
+{sat}Premier réglage : la saturation. {s1}Avec le logarithme, le score continue de monter, lentement mais sans limite. {s2}Avec BM25, il plafonne : après quelques occurrences, répéter le mot ne rapporte presque plus rien. Le paramètre k1 règle la vitesse de cette saturation.
+
+{len}Second réglage : la longueur. {l1}Trois occurrences dans un texte court sont plus parlantes que trois occurrences dans un très long texte. {l2}Le paramètre b dose cette correction. {l3}Les valeurs courantes sont un virgule deux pour k1, et zéro virgule soixante-quinze pour b.
+
+{syn}Faisons la synthèse. {y1}Le booléen strict dit oui ou non, sans classer. {y2}Le flou donne un score, mais un seul terme décide. {y3}L'étendu nuance ce score, grâce au paramètre p. {y4}Le vectoriel classe par l'angle, avec TF-IDF et le cosinus. {y5}Et BM25 ajoute la saturation et la longueur.
+
+{seo}Et le référencement web dans tout cela ? Il découle du même cycle. {z1}Une page que le robot n'atteint pas n'est pas collectée. {z2}Une page dont le texte est absent ou illisible s'indexe mal. {z3}Et répéter un mot-clé cent fois ne sert à rien : vous savez maintenant que le score sature.
+
+{fin}Si vous ne deviez garder qu'une phrase : {f1}on prépare le texte, on inverse l'index, on pondère les termes, puis on classe. {f2}À vous maintenant : refaites le calcul du document un, à la main, avec ses quatre termes, et vérifiez que vous trouvez bien zéro virgule trois cent soixante-dix-sept. Bon travail !

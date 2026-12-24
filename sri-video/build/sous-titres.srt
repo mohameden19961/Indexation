@@ -1,0 +1,1090 @@
+1
+00:00:01,000 --> 00:00:03,658
+Vous tapez trois mots dans un moteur de
+recherche.
+
+2
+00:00:04,195 --> 00:00:08,441
+En un instant, une liste de résultats
+apparaît, et le premier est souvent le bon.
+
+3
+00:00:08,979 --> 00:00:12,825
+Pourtant, personne n'a relu tout le web
+entre votre clic et la réponse.
+
+4
+00:00:14,545 --> 00:00:18,891
+Le travail avait été fait avant, dans une
+structure que l'on appelle un index.
+
+5
+00:00:19,428 --> 00:00:21,192
+Comment construit-on cet index ?
+
+6
+00:00:21,729 --> 00:00:25,110
+Et comment décide-t-on qu'un document mérite
+la première place ?
+
+7
+00:00:26,830 --> 00:00:28,805
+Nous allons répondre en huit étapes.
+
+8
+00:00:29,342 --> 00:00:32,340
+Les bases de données face à la recherche
+d'information.
+
+9
+00:00:32,877 --> 00:00:35,368
+Le cycle complet d'un système de recherche.
+
+10
+00:00:35,906 --> 00:00:37,434
+Le prétraitement du texte.
+
+11
+00:00:37,971 --> 00:00:40,488
+L'index inversé. Le modèle booléen.
+
+12
+00:00:41,025 --> 00:00:44,098
+Le modèle vectoriel. Les modèles booléens
+pondérés.
+
+13
+00:00:44,635 --> 00:00:46,385
+Et enfin, BM25.
+
+14
+00:00:48,105 --> 00:00:52,295
+Un seul exemple nous suivra du début à la
+fin : quatre petits documents, et une
+
+15
+00:00:52,295 --> 00:00:54,121
+requête, « indexation des pages ».
+
+16
+00:00:54,659 --> 00:00:57,130
+Tous les calculs de cette vidéo porteront
+sur eux.
+
+17
+00:01:02,050 --> 00:01:03,871
+Commençons par une question simple.
+
+18
+00:01:04,408 --> 00:01:08,937
+Pourquoi ne pas utiliser une base de données
+classique pour chercher dans des textes ?
+
+19
+00:01:10,657 --> 00:01:14,747
+Un système de gestion de bases de données,
+ou SGBD, travaille sur des données
+
+20
+00:01:14,747 --> 00:01:17,384
+structurées : des lignes, des colonnes, des
+types.
+
+21
+00:01:17,922 --> 00:01:23,407
+La requête est précise. Ici, on demande les
+étudiants inscrits en DWM3.
+
+22
+00:01:23,945 --> 00:01:27,006
+Chaque ligne satisfait la condition, ou ne
+la satisfait pas.
+
+23
+00:01:27,544 --> 00:01:31,963
+Le résultat est exact, complet, et son ordre
+n'exprime aucune pertinence.
+
+24
+00:01:33,683 --> 00:01:38,490
+Un système de recherche d'information, ou
+SRI, travaille sur du texte libre : des
+
+25
+00:01:38,490 --> 00:01:40,593
+pages, des articles, des courriels.
+
+26
+00:01:41,131 --> 00:01:45,922
+La requête est vague. Que veut exactement
+celui qui écrit « indexation des pages » ?
+
+27
+00:01:46,459 --> 00:01:49,253
+Un cours ? Un outil ? Une solution à un
+problème ?
+
+28
+00:01:49,791 --> 00:01:51,931
+Le système ne peut pas être certain.
+
+29
+00:01:52,469 --> 00:01:55,926
+Alors il estime une pertinence, et il
+renvoie une réponse classée.
+
+30
+00:01:57,646 --> 00:02:03,003
+Retenons la différence. Côté SGBD, des
+données structurées ; côté SRI, du texte
+
+31
+00:02:03,003 --> 00:02:03,415
+libre.
+
+32
+00:02:03,952 --> 00:02:08,726
+D'un côté, une requête précise ; de l'autre,
+un besoin d'information, souvent flou.
+
+33
+00:02:09,263 --> 00:02:13,883
+D'un côté, une réponse exacte ; de l'autre,
+une réponse classée par pertinence.
+
+34
+00:02:14,420 --> 00:02:17,706
+Et une conséquence importante : un SRI peut
+se tromper.
+
+35
+00:02:18,243 --> 00:02:20,935
+On l'évalue donc par la qualité de son
+classement.
+
+36
+00:02:25,854 --> 00:02:28,326
+Comment passe-t-on de pages brutes à une
+liste classée ?
+
+37
+00:02:28,863 --> 00:02:31,955
+Le cycle comporte six étapes, réparties en
+deux temps.
+
+38
+00:02:33,674 --> 00:02:36,769
+Le premier temps se déroule hors ligne,
+avant toute requête.
+
+39
+00:02:37,306 --> 00:02:41,493
+Un : la collecte. Des robots suivent les
+liens de page en page, et rapportent les
+
+40
+00:02:41,493 --> 00:02:42,016
+documents.
+
+41
+00:02:42,554 --> 00:02:43,742
+Deux : le prétraitement.
+
+42
+00:02:44,280 --> 00:02:48,218
+On découpe le texte, on le nettoie, on
+ramène les mots à une forme commune.
+
+43
+00:02:48,755 --> 00:02:52,934
+Trois : l'indexation. On note, pour chaque
+terme, la liste des documents qui le
+
+44
+00:02:52,934 --> 00:02:53,577
+contiennent.
+
+45
+00:02:55,297 --> 00:02:59,432
+Le second temps se déroule en ligne, quand
+l'utilisateur interroge le système.
+
+46
+00:02:59,970 --> 00:03:01,834
+Quatre : le traitement de la requête.
+
+47
+00:03:02,372 --> 00:03:05,898
+Elle subit exactement le même prétraitement
+que les documents.
+
+48
+00:03:06,435 --> 00:03:10,747
+Cinq : l'appariement. On compare la requête
+à l'index pour trouver les documents
+
+49
+00:03:10,747 --> 00:03:11,292
+candidats.
+
+50
+00:03:11,830 --> 00:03:14,959
+Six : le classement. On calcule un score,
+puis on trie.
+
+51
+00:03:16,679 --> 00:03:21,135
+Insistons sur un point. Si les documents
+contiennent la racine « index », mais que la
+
+52
+00:03:21,135 --> 00:03:24,849
+requête garde le mot « indexation », les
+deux ne se rencontrent jamais.
+
+53
+00:03:25,386 --> 00:03:28,363
+Avec le même traitement des deux côtés, ils
+se retrouvent.
+
+54
+00:03:30,083 --> 00:03:34,468
+Et voici pourquoi la recherche est si
+rapide : le travail lourd est fait une fois,
+
+55
+00:03:34,468 --> 00:03:35,063
+à l'avance.
+
+56
+00:03:35,601 --> 00:03:38,716
+Au moment de la requête, on consulte
+seulement l'index.
+
+57
+00:03:43,636 --> 00:03:47,774
+Prenons le document trois : « Un robot
+indexe les pages du web. » Pour nous, c'est
+
+58
+00:03:47,774 --> 00:03:48,336
+une phrase.
+
+59
+00:03:48,873 --> 00:03:51,673
+Pour la machine, c'est une simple suite de
+caractères.
+
+60
+00:03:53,393 --> 00:03:55,707
+Première opération : la tokenisation.
+
+61
+00:03:56,245 --> 00:03:58,515
+On découpe la chaîne en unités, les tokens.
+
+62
+00:03:59,052 --> 00:04:02,422
+On met aussi tout en minuscules, et on
+écarte la ponctuation.
+
+63
+00:04:02,959 --> 00:04:07,826
+Cela semble facile, mais le français réserve
+des pièges : l'apostrophe de « l'index », ou
+
+64
+00:04:07,826 --> 00:04:09,707
+le trait d'union de « peut-être ».
+
+65
+00:04:11,427 --> 00:04:14,868
+Deuxième opération : le retrait des mots
+vides, les stopwords.
+
+66
+00:04:15,406 --> 00:04:17,304
+« Un », « les », « du » apparaissent presque
+partout.
+
+67
+00:04:17,842 --> 00:04:19,646
+Ils ne distinguent aucun document.
+
+68
+00:04:20,184 --> 00:04:23,443
+On les retire, et il nous reste quatre mots
+porteurs de sens.
+
+69
+00:04:23,980 --> 00:04:27,240
+Attention tout de même : « ne pas indexer »
+devient « indexer ».
+
+70
+00:04:27,778 --> 00:04:29,224
+La négation a disparu !
+
+71
+00:04:30,944 --> 00:04:33,835
+Troisième opération : réunir les variantes
+d'un même mot.
+
+72
+00:04:34,372 --> 00:04:39,144
+Deux méthodes existent. Le stemming, ou
+racinisation, coupe les suffixes à l'aide de
+
+73
+00:04:39,144 --> 00:04:39,547
+règles.
+
+74
+00:04:40,084 --> 00:04:44,148
+C'est rapide, mais la racine obtenue n'est
+pas toujours un vrai mot : « pages » devient
+
+75
+00:04:44,148 --> 00:04:44,526
+« pag ».
+
+76
+00:04:45,063 --> 00:04:49,251
+La lemmatisation, elle, cherche la forme du
+dictionnaire : « pages » donne « page », et
+
+77
+00:04:49,251 --> 00:04:50,663
+« indexe » donne « indexer ».
+
+78
+00:04:51,200 --> 00:04:55,278
+C'est plus propre, mais plus lent, car il
+faut un dictionnaire et la catégorie du mot.
+
+79
+00:04:56,998 --> 00:05:00,114
+En Python, la bibliothèque NLTK fournit tout
+cela.
+
+80
+00:05:00,651 --> 00:05:04,083
+Le tokeniseur, la liste des stopwords
+français, et les stemmers.
+
+81
+00:05:04,620 --> 00:05:07,820
+Un piège classique : PorterStemmer est conçu
+pour l'anglais.
+
+82
+00:05:08,358 --> 00:05:11,812
+Pour le français, on choisit
+SnowballStemmer, avec le paramètre
+
+83
+00:05:11,812 --> 00:05:12,425
+« french ».
+
+84
+00:05:14,145 --> 00:05:18,725
+À vous de jouer. Que devient notre requête,
+« indexation des pages », après ces trois
+
+85
+00:05:18,725 --> 00:05:19,380
+opérations ?
+
+86
+00:05:24,917 --> 00:05:28,554
+« Des » disparaît, « indexation » devient
+« index », et « pages » devient « pag ».
+
+87
+00:05:29,091 --> 00:05:32,355
+La requête parle désormais la même langue
+que les documents.
+
+88
+00:05:37,275 --> 00:05:39,818
+Voici nos quatre documents, une fois
+prétraités.
+
+89
+00:05:40,355 --> 00:05:44,549
+Pour trouver le terme « index », on pourrait
+lire chaque document, l'un après l'autre.
+
+90
+00:05:45,086 --> 00:05:47,058
+Avec quatre documents, cela passe.
+
+91
+00:05:47,595 --> 00:05:49,515
+Avec des milliards, c'est impossible.
+
+92
+00:05:51,235 --> 00:05:52,878
+Alors on inverse le point de vue.
+
+93
+00:05:53,416 --> 00:05:57,808
+Pensez à l'index à la fin d'un livre : on
+cherche un mot, et on y lit les numéros de
+
+94
+00:05:57,808 --> 00:05:58,126
+pages.
+
+95
+00:05:58,663 --> 00:06:02,453
+Au lieu de dire quels mots contient chaque
+document, on note dans quels documents
+
+96
+00:06:02,453 --> 00:06:03,400
+apparaît chaque mot.
+
+97
+00:06:05,120 --> 00:06:09,107
+Construisons-le. Le document un contient
+« moteur », « consult », « index » et
+
+98
+00:06:09,107 --> 00:06:09,521
+« web ».
+
+99
+00:06:10,059 --> 00:06:11,839
+Chaque terme reçoit le numéro un.
+
+100
+00:06:12,376 --> 00:06:16,905
+Le document deux ajoute le sien, puis le
+document trois, et le document quatre.
+
+101
+00:06:17,443 --> 00:06:18,830
+À gauche, le vocabulaire.
+
+102
+00:06:19,368 --> 00:06:23,323
+À droite, pour chaque terme, sa liste de
+documents, appelée « posting list ».
+
+103
+00:06:23,861 --> 00:06:27,178
+Les numéros y sont triés, et ce détail va
+beaucoup nous servir.
+
+104
+00:06:28,898 --> 00:06:30,416
+Cherchons « index » ET « pag ».
+
+105
+00:06:30,954 --> 00:06:33,119
+On prend la liste de « index » : un et
+trois.
+
+106
+00:06:33,656 --> 00:06:35,803
+Puis celle de « pag » : deux, trois et
+quatre.
+
+107
+00:06:36,340 --> 00:06:38,786
+On place un pointeur au début de chaque
+liste.
+
+108
+00:06:39,323 --> 00:06:41,515
+Un est plus petit que deux : on avance en
+haut.
+
+109
+00:06:42,052 --> 00:06:43,963
+Trois contre deux : on avance en bas.
+
+110
+00:06:44,501 --> 00:06:45,695
+Trois et trois : trouvé !
+
+111
+00:06:46,232 --> 00:06:49,266
+Le résultat du ET est l'intersection : le
+document trois.
+
+112
+00:06:50,986 --> 00:06:53,188
+Chaque liste n'est parcourue qu'une seule
+fois.
+
+113
+00:06:53,725 --> 00:06:57,870
+Le coût est donc proportionnel à la somme
+des deux longueurs, et non à la taille du
+
+114
+00:06:57,870 --> 00:06:58,072
+web.
+
+115
+00:06:58,610 --> 00:07:02,419
+Pour un OU, on fait l'union des deux
+listes : ici, un, deux, trois et quatre.
+
+116
+00:07:07,339 --> 00:07:11,774
+Ces opérations définissent le premier modèle
+de recherche : le modèle booléen.
+
+117
+00:07:12,312 --> 00:07:15,513
+Un terme est présent, et vaut un, ou il est
+absent, et vaut zéro.
+
+118
+00:07:16,051 --> 00:07:18,711
+La requête combine les termes avec ET, OU et
+SAUF.
+
+119
+00:07:19,248 --> 00:07:23,991
+On peut le voir comme des ensembles : le ET
+garde la zone commune, le OU garde tout, et
+
+120
+00:07:23,991 --> 00:07:26,086
+le SAUF retire un ensemble de l'autre.
+
+121
+00:07:27,806 --> 00:07:32,347
+Ce modèle a de vraies qualités : il est
+simple, rapide, et parfaitement prévisible.
+
+122
+00:07:34,067 --> 00:07:36,496
+Mais regardons ses limites sur notre
+exemple.
+
+123
+00:07:37,033 --> 00:07:38,806
+Avec ET, un seul document répond.
+
+124
+00:07:39,343 --> 00:07:42,294
+Le document un, qui parle pourtant d'index,
+est rejeté.
+
+125
+00:07:42,831 --> 00:07:46,852
+Avec OU, les quatre documents répondent, et
+rien n'indique lequel lire en premier.
+
+126
+00:07:47,389 --> 00:07:50,240
+C'est le problème du tout ou rien : trop
+peu, ou beaucoup trop.
+
+127
+00:07:50,778 --> 00:07:53,532
+Pas de degré de pertinence, donc pas de
+classement.
+
+128
+00:07:54,069 --> 00:07:57,681
+Et un mot cité dix fois ne compte pas plus
+qu'un mot cité une seule fois.
+
+129
+00:07:59,401 --> 00:08:03,184
+Il nous faut donc remplacer la question
+« présent ou absent ? » par une autre : « à
+
+130
+00:08:03,184 --> 00:08:03,830
+quel point ? »
+
+131
+00:08:08,750 --> 00:08:13,750
+Le modèle vectoriel répond à cette question
+en transformant chaque texte en liste de
+
+132
+00:08:13,750 --> 00:08:14,232
+nombres.
+
+133
+00:08:14,769 --> 00:08:17,673
+Chaque terme reçoit un poids, et ce poids
+combine deux idées.
+
+134
+00:08:19,393 --> 00:08:23,189
+Première idée : la fréquence du terme dans
+le document, notée TF.
+
+135
+00:08:23,727 --> 00:08:27,479
+Un document qui répète « page » parle sans
+doute davantage de pages.
+
+136
+00:08:28,017 --> 00:08:31,169
+Mais dix occurrences ne le rendent pas dix
+fois plus pertinent.
+
+137
+00:08:31,706 --> 00:08:36,160
+On amortit donc avec un logarithme : TF
+égale un plus log de petit tf.
+
+138
+00:08:36,697 --> 00:08:37,993
+Une occurrence donne un.
+
+139
+00:08:38,530 --> 00:08:40,570
+Dix donnent deux. Cent donnent trois.
+
+140
+00:08:41,108 --> 00:08:43,571
+Et si le terme est absent, le poids vaut
+zéro.
+
+141
+00:08:45,291 --> 00:08:49,492
+Deuxième idée : la rareté du terme dans la
+collection, notée IDF.
+
+142
+00:08:50,030 --> 00:08:52,656
+IDF égale log de grand N sur df.
+
+143
+00:08:53,194 --> 00:08:55,539
+Grand N est le nombre total de documents.
+
+144
+00:08:56,076 --> 00:08:59,525
+Petit df est le nombre de documents qui
+contiennent le terme.
+
+145
+00:09:00,062 --> 00:09:02,550
+Regardez « web » : il est dans nos quatre
+documents.
+
+146
+00:09:03,087 --> 00:09:05,509
+Log de quatre sur quatre, cela fait zéro.
+
+147
+00:09:06,046 --> 00:09:08,195
+Ce mot ne sert à rien pour départager.
+
+148
+00:09:08,733 --> 00:09:11,783
+« Pag » est dans trois documents : 0,125.
+
+149
+00:09:12,320 --> 00:09:15,314
+« Index » est dans deux documents : 0,301.
+
+150
+00:09:15,851 --> 00:09:17,874
+Plus le terme est rare, plus il pèse.
+
+151
+00:09:19,594 --> 00:09:22,596
+On multiplie les deux : c'est le fameux
+TF-IDF.
+
+152
+00:09:23,133 --> 00:09:26,993
+Un poids est élevé quand le terme est
+fréquent dans le document, et rare dans la
+
+153
+00:09:26,993 --> 00:09:27,531
+collection.
+
+154
+00:09:28,068 --> 00:09:32,013
+Voici la matrice complète de notre corpus,
+en logarithme base dix.
+
+155
+00:09:32,551 --> 00:09:36,784
+Vérifiez toujours la base utilisée dans un
+exercice : elle change les valeurs.
+
+156
+00:09:37,322 --> 00:09:45,200
+Dans le document deux, « pag » apparaît deux
+fois : 1,301, fois 0,125, soit 0,163.
+
+157
+00:09:45,737 --> 00:09:48,168
+Et la requête devient, elle aussi, un
+vecteur.
+
+158
+00:09:49,888 --> 00:09:54,741
+Changeons de regard. Chaque terme est un
+axe, et chaque texte est une flèche dans cet
+
+159
+00:09:54,741 --> 00:09:55,146
+espace.
+
+160
+00:09:55,683 --> 00:09:57,809
+Deux flèches proches parlent de la même
+chose.
+
+161
+00:09:58,347 --> 00:10:01,562
+On mesure donc l'angle qui les sépare, grâce
+au cosinus.
+
+162
+00:10:02,099 --> 00:10:04,377
+Même direction : le cosinus vaut un.
+
+163
+00:10:04,914 --> 00:10:07,287
+Angle droit, aucun terme commun : il vaut
+zéro.
+
+164
+00:10:07,824 --> 00:10:09,352
+Et pourquoi pas la distance ?
+
+165
+00:10:09,889 --> 00:10:14,476
+Parce qu'un document deux fois plus long,
+sur le même sujet, garde à peu près la même
+
+166
+00:10:14,476 --> 00:10:15,022
+direction.
+
+167
+00:10:16,742 --> 00:10:20,716
+La formule : le produit scalaire, divisé par
+le produit des deux normes.
+
+168
+00:10:21,253 --> 00:10:23,078
+Calculons pour le document trois.
+
+169
+00:10:23,616 --> 00:10:30,824
+Le produit scalaire : 0,301 au carré, plus
+0,125 au carré, donne 0,106.
+
+170
+00:10:31,361 --> 00:10:35,022
+La norme du document vaut 0,444.
+
+171
+00:10:35,560 --> 00:10:38,779
+Celle de la requête, 0,326.
+
+172
+00:10:39,317 --> 00:10:42,896
+Le cosinus vaut donc 0,735.
+
+173
+00:10:44,616 --> 00:10:46,831
+Faisons de même pour les autres, et
+classons.
+
+174
+00:10:47,368 --> 00:10:50,675
+Le document trois arrive en tête : il
+contient les deux termes.
+
+175
+00:10:51,212 --> 00:10:55,314
+Le document un, rejeté par le ET booléen,
+revient en deuxième position.
+
+176
+00:10:55,851 --> 00:10:57,465
+Puis viennent le deux et le quatre.
+
+177
+00:10:58,003 --> 00:10:59,861
+Nous avons enfin un vrai classement.
+
+178
+00:11:00,398 --> 00:11:04,380
+Ce modèle garde des limites : il ignore
+l'ordre des mots, et il traite les termes
+
+179
+00:11:04,380 --> 00:11:06,022
+comme s'ils étaient indépendants.
+
+180
+00:11:07,742 --> 00:11:11,173
+Petite vérification. Un terme apparaît dans
+tous les documents.
+
+181
+00:11:11,711 --> 00:11:13,809
+Quel est son poids TF-IDF ?
+
+182
+00:11:19,346 --> 00:11:22,704
+Zéro, quelle que soit sa fréquence, car son
+IDF est nul.
+
+183
+00:11:27,624 --> 00:11:31,202
+Peut-on garder les opérateurs ET et OU, tout
+en obtenant un score ?
+
+184
+00:11:31,739 --> 00:11:33,369
+Oui, avec le booléen pondéré.
+
+185
+00:11:33,906 --> 00:11:37,880
+Chaque terme a maintenant un poids, noté w,
+compris entre zéro et un.
+
+186
+00:11:39,600 --> 00:11:42,052
+La version la plus simple est le modèle
+flou.
+
+187
+00:11:42,589 --> 00:11:44,418
+Le ET prend le minimum des deux poids.
+
+188
+00:11:44,956 --> 00:11:48,192
+Le OU prend le maximum. Et le NON prend un
+moins w.
+
+189
+00:11:48,729 --> 00:11:56,841
+Avec des poids de 0,8 et 0,3, le ET donne
+0,3, le OU donne 0,8, et le NON du premier
+
+190
+00:11:56,841 --> 00:11:57,818
+donne 0,2.
+
+191
+00:11:59,538 --> 00:12:02,013
+Le défaut ? Un seul poids décide de tout.
+
+192
+00:12:02,550 --> 00:12:07,419
+Prenons un document X, avec quarante et
+quarante centièmes, et un document Y, avec
+
+193
+00:12:07,419 --> 00:12:09,944
+quatre-vingt-dix et trente-neuf centièmes.
+
+194
+00:12:10,482 --> 00:12:13,085
+Avec le minimum, X passe devant Y.
+
+195
+00:12:13,623 --> 00:12:15,302
+Pourtant, Y semble bien meilleur !
+
+196
+00:12:17,022 --> 00:12:20,214
+Le booléen étendu corrige cela par une idée
+géométrique.
+
+197
+00:12:20,751 --> 00:12:23,819
+Plaçons chaque document dans un carré, selon
+ses deux poids.
+
+198
+00:12:24,357 --> 00:12:27,370
+Pour un OU, le pire point est l'origine : on
+veut s'en éloigner.
+
+199
+00:12:27,908 --> 00:12:31,573
+Pour un ET, le point idéal est le coin un,
+un : on veut s'en rapprocher.
+
+200
+00:12:32,110 --> 00:12:34,484
+On mesure ces distances avec la p-norme.
+
+201
+00:12:36,204 --> 00:12:38,478
+Le paramètre p règle la sévérité.
+
+202
+00:12:39,015 --> 00:12:42,804
+Avec p égal un, le ET et le OU se
+confondent : c'est une simple moyenne.
+
+203
+00:12:43,341 --> 00:12:46,400
+Avec p égal deux, on utilise la distance
+ordinaire.
+
+204
+00:12:46,938 --> 00:12:51,599
+Et quand p tend vers l'infini, on retrouve
+le minimum et le maximum du modèle flou.
+
+205
+00:12:52,137 --> 00:12:57,338
+Revenons à X et Y, avec p égal deux : le ET
+donne quarante centièmes à X, et
+
+206
+00:12:57,338 --> 00:12:58,586
+cinquante-six à Y.
+
+207
+00:12:59,123 --> 00:13:00,312
+L'ordre est rétabli.
+
+208
+00:13:05,232 --> 00:13:07,917
+Terminons par une ouverture : BM25.
+
+209
+00:13:08,454 --> 00:13:12,595
+C'est la fonction de score par défaut de
+moteurs comme Lucene et Elasticsearch.
+
+210
+00:13:13,133 --> 00:13:17,372
+Elle reprend nos deux idées, la fréquence et
+la rareté, et y ajoute deux réglages.
+
+211
+00:13:19,092 --> 00:13:21,156
+Premier réglage : la saturation.
+
+212
+00:13:21,693 --> 00:13:25,973
+Avec le logarithme, le score continue de
+monter, lentement mais sans limite.
+
+213
+00:13:26,510 --> 00:13:31,814
+Avec BM25, il plafonne : après quelques
+occurrences, répéter le mot ne rapporte
+
+214
+00:13:31,814 --> 00:13:33,038
+presque plus rien.
+
+215
+00:13:33,575 --> 00:13:37,185
+Le paramètre k1 règle la vitesse de cette
+saturation.
+
+216
+00:13:38,905 --> 00:13:40,580
+Second réglage : la longueur.
+
+217
+00:13:41,118 --> 00:13:45,745
+Trois occurrences dans un texte court sont
+plus parlantes que trois occurrences dans un
+
+218
+00:13:45,745 --> 00:13:46,605
+très long texte.
+
+219
+00:13:47,143 --> 00:13:49,306
+Le paramètre b dose cette correction.
+
+220
+00:13:49,843 --> 00:13:54,729
+Les valeurs courantes sont 1,2 pour k1, et
+0,75 pour b.
+
+221
+00:13:56,449 --> 00:14:00,224
+Faisons la synthèse. Le booléen strict dit
+oui ou non, sans classer.
+
+222
+00:14:00,762 --> 00:14:03,621
+Le flou donne un score, mais un seul terme
+décide.
+
+223
+00:14:04,158 --> 00:14:07,016
+L'étendu nuance ce score, grâce au paramètre
+p.
+
+224
+00:14:07,553 --> 00:14:11,784
+Le vectoriel classe par l'angle, avec TF-IDF
+et le cosinus.
+
+225
+00:14:12,321 --> 00:14:15,715
+Et BM25 ajoute la saturation et la longueur.
+
+226
+00:14:17,435 --> 00:14:19,460
+Et le référencement web dans tout cela ?
+
+227
+00:14:19,998 --> 00:14:21,475
+Il découle du même cycle.
+
+228
+00:14:22,012 --> 00:14:24,588
+Une page que le robot n'atteint pas n'est
+pas collectée.
+
+229
+00:14:25,126 --> 00:14:28,584
+Une page dont le texte est absent ou
+illisible s'indexe mal.
+
+230
+00:14:29,122 --> 00:14:33,433
+Et répéter un mot-clé cent fois ne sert à
+rien : vous savez maintenant que le score
+
+231
+00:14:33,433 --> 00:14:33,801
+sature.
+
+232
+00:14:35,521 --> 00:14:40,422
+Si vous ne deviez garder qu'une phrase : on
+prépare le texte, on inverse l'index, on
+
+233
+00:14:40,422 --> 00:14:42,489
+pondère les termes, puis on classe.
+
+234
+00:14:43,026 --> 00:14:48,505
+À vous maintenant : refaites le calcul du
+document un, à la main, avec ses quatre
+
+235
+00:14:48,505 --> 00:14:51,724
+termes, et vérifiez que vous trouvez bien
+0,377.
+
+236
+00:14:52,262 --> 00:14:53,280
+Bon travail !
